@@ -108,53 +108,53 @@ app.get("/api/students", verifyToken, (req, res) => {
         students: students
     });
 });
- 
-// POST /api/students - protected endpoint
+
+ // POST /api/students - prevent duplicates and update existing students
 app.post("/api/students", verifyToken, (req, res) => {
-    const { name, course } = req.body;
- 
+    let { name, course } = req.body;
+
     if (!name || !course) {
         return res.status(400).json({
             message: "Name and course are required"
         });
     }
- 
+
+    name = name.trim();
+    course = course.trim();
+
+    const existingStudent = students.find(
+        s => s.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (existingStudent) {
+        if (
+            existingStudent.course.toLowerCase() ===
+            course.toLowerCase()
+        ) {
+            return res.status(409).json({
+                message: "Duplicate student already exists!"
+            });
+        }
+
+        existingStudent.course = course;
+
+        return res.json({
+            message: "Student details updated successfully!",
+            student: existingStudent
+        });
+    }
+
     const newStudent = {
         id: Date.now(),
         name,
         course
     };
- 
+
     students.push(newStudent);
- 
+
     res.status(201).json({
-        message: "Student added successfully",
+        message: "Student added successfully!",
         student: newStudent
     });
 });
  
-// DELETE /api/students/:id - protected endpoint
-app.delete("/api/students/:id", verifyToken, (req, res) => {
-    const id = Number(req.params.id);
-    const initialLength = students.length;
- 
-    students = students.filter(s => s.id !== id);
- 
-    if (students.length === initialLength) {
-        return res.status(404).json({
-            message: "Student not found"
-        });
-    }
- 
-    res.json({
-        message: "Student deleted successfully"
-    });
-});
- 
-const PORT = process.env.PORT || 5000;
- 
-initializeUser().then(() => {
-    app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-    });
-});
