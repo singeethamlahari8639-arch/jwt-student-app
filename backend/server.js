@@ -157,4 +157,12 @@ app.post("/api/students", verifyToken, (req, res) => {
         student: newStudent
     });
 });
- 
+
+const PORT = process.env.PORT || 5000;
+
+initializeUser().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+});
+
